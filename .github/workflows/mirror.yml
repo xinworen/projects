@@ -1,27 +1,25 @@
 # 海内外多仓镜像同步
-# Push 到 main 后，自动把代码同步到 Gitee / HF / Codeberg / GitCode，扩大宣传覆盖。
+# Push 到 main 后，自动把代码同步到 Gitee / HF / Codeberg / GitCode，扩大开源曝光。
 # 凭证通过仓库 Secrets 注入；未配置对应平台时对应步骤自动跳过，不影响主线。
 #
-# ⚠️ 踩过的三个坑（2026-09-03 修复，勿回退）：
+# 设计要点（勿回退）：
 #
 #  1. secrets 必须在 **job 级 env** 声明。
-#     step 级 `env` 在该 step 自己的 `if:` 求值时**不可见**，会导致
+#     step 级 `env` 在该 step 自己的 `if:` 求值时不可见，会导致
 #     `if: env.XXX != ''` 恒为 false → 所有镜像步骤被静默跳过。
 #
-#  2. `continue-on-error: true` 会把失败**吞成绿灯**：step 的 outcome 在 UI 和
-#     REST API 里都显示为 success，job 也 success。HF 镜像因此从 2026-08-27
-#     起静默失败 6 天无人发现。
+#  2. `continue-on-error: true` 会把失败吞成绿灯：step 的 outcome 在 UI 和
+#     REST API 里都显示为 success，job 也 success。
 #     → 对策：保留 continue-on-error 做「平台间隔离」，但末尾加
 #       `Report mirror results` 步骤聚合 outcome，任一真失败即 exit 1 让 job 变红。
 #
-#  3. Hugging Face 的 pre-receive 钩子**拒绝任何含二进制文件（PNG 等）的 git 推送**，
-#     要求改用 Xet 存储。本仓库 assets/ 下有 3 个 PNG logo，直接 git push 必然被拒。
+#  3. Hugging Face 的 pre-receive 钩子拒绝任何含二进制文件（PNG 等）的 git 推送，
+#     要求改用 Xet 存储。本仓库 assets/ 下有 PNG logo，直接 git push 必然被拒。
 #     → 对策：HF 步骤改为推送「纯文本快照」（排除二进制，保留 SVG/代码/文档）。
 #
-#  4. Gitee 企业版禁用 HTTPS git（2026-09-03）：账号归属企业后，
-#     `git push https://...` 恒定 403 "Pull/Push via HTTPS is forbidden due to
-#     enterprise's security setting"，且 Gitee 仓库级部署公钥**恒只读**。
-#     → 对策：Gitee 走 SSH + 个人公钥（secrets.GITEE_SSH_KEY），详见该步骤内注释。
+#  4. Gitee 企业版禁用 HTTPS git：账号归属企业后，`git push https://...` 恒定 403，
+#     且 Gitee 仓库级部署公钥恒只读。
+#     → 对策：Gitee 走 SSH + 个人公钥（secrets.GITEE_SSH_KEY）。
 
 name: mirror
 
@@ -56,12 +54,8 @@ jobs:
         continue-on-error: true
         run: |
           set -eo pipefail
-          # ⚠️ 坑 4（2026-09-03）：账号 xinworen_0 归属 Gitee **企业版**（e.gitee.com/xinworen），
-          # 企业安全设置「禁止通过 HTTPS 拉取/推送代码」会让 git over HTTPS 直接 403：
-          #   remote: Pull/Push via HTTPS is forbidden due to enterprise's security setting
-          # 该拦截在**传输层**，与 token 是否有效无关——换新 token 也是 403。
-          # 且 Gitee 的仓库级「部署公钥」恒为只读（DeployKey does not support push code），
-          # 所以可写凭证只能是**个人 SSH 公钥**（POST /api/v5/user/keys）。
+          # Gitee 企业版禁用 HTTPS git（传输层 403，与 token 无关）；
+          # 且仓库级部署公钥恒只读，所以可写凭证只能是个人 SSH 公钥。
           # → 优先用 secrets.GITEE_SSH_KEY 走 SSH；未配置时回退 HTTPS + token。
           if [ -n "${GITEE_SSH_KEY:-}" ]; then
             echo "::notice::Gitee 走 SSH 通道（企业版禁用 HTTPS git）"
@@ -70,17 +64,17 @@ jobs:
             chmod 600 ~/.ssh/gitee_mirror
             ssh-keyscan -H gitee.com >> ~/.ssh/known_hosts 2>/dev/null
             export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/gitee_mirror -o StrictHostKeyChecking=no -o IdentitiesOnly=yes"
-            git remote add gitee "git@gitee.com:${GITEE_USER}/xinworen-yaml-mode-switch.git"
+            git remote add gitee "git@gitee.com:${GITEE_USER}/fireworks-game.git"
           else
             echo "::warning::未配置 GITEE_SSH_KEY，回退 HTTPS（企业版安全设置下会 403）"
-            git remote add gitee "https://${GITEE_USER}:${GITEE_TOKEN}@gitee.com/${GITEE_USER}/xinworen-yaml-mode-switch.git"
+            git remote add gitee "https://${GITEE_USER}:${GITEE_TOKEN}@gitee.com/${GITEE_USER}/fireworks-game.git"
           fi
           git push --force gitee main
 
       # ── Hugging Face（AI 社区曝光，免费） ──
-      # 目标固定为组织 XinWoRen（数据集已于 2026-09-03 从个人账号 CuiwuYang 转移）。
+      # 目标为组织 XinWoRen 的数据集空间。
       # 鉴权：HF git 只认 token，用户名位可为任意值；HF_USER 缺省时回退用 token 自身。
-      # 内容：纯文本快照（HF 拒绝二进制入 git，见文件头注释 3）。
+      # 内容：纯文本快照（HF 拒绝二进制入 git）。
       - name: Mirror to Hugging Face
         id: hf
         if: ${{ env.HF_TOKEN != '' }}
@@ -103,9 +97,9 @@ jobs:
           git checkout -q -b main
           git add -A
           git -c user.name='xinworen-mirror-bot' -c user.email='contact@xinworen.com' \
-              commit -q -m "mirror: XinWoRen-Global/xinworen-yaml-mode-switch@${SHA} (text-only snapshot)"
+              commit -q -m "mirror: xinworen/fireworks-game@${SHA} (text-only snapshot)"
           HF_AUTH_USER="${HF_AUTH_USER:-${HF_TOKEN}}"
-          git remote add hf "https://${HF_AUTH_USER}:${HF_TOKEN}@huggingface.co/datasets/XinWoRen/xinworen-yaml-mode-switch.git"
+          git remote add hf "https://${HF_AUTH_USER}:${HF_TOKEN}@huggingface.co/datasets/XinWoRen/fireworks-game.git"
           git push --force hf main
 
       # ── Codeberg（欧盟/全球 OSS 社区，免费） ──
@@ -116,18 +110,17 @@ jobs:
         continue-on-error: true
         run: |
           set -eo pipefail
-          git remote add codeberg "https://${CODEBERG_USER}:${CODEBERG_TOKEN}@codeberg.org/${CODEBERG_USER}/xinworen-yaml-mode-switch.git"
+          git remote add codeberg "https://${CODEBERG_USER}:${CODEBERG_TOKEN}@codeberg.org/${CODEBERG_USER}/fireworks-game.git"
           git push --force codeberg main
 
       # ── GitCode / CSDN（中国大陆，全局镜像） ──
-      # 仓库已通过 Gitee 兼容 API /api/v5 自动创建。namespace = GitCode 用户名句柄。
       - name: Mirror to GitCode
         id: gitcode
         if: ${{ env.GITCODE_TOKEN != '' }}
         continue-on-error: true
         run: |
           set -eo pipefail
-          git remote add gitcode "https://${GITCODE_USER}:${GITCODE_TOKEN}@gitcode.com/${GITCODE_USER}/xinworen-yaml-mode-switch.git"
+          git remote add gitcode "https://${GITCODE_USER}:${GITCODE_TOKEN}@gitcode.com/${GITCODE_USER}/fireworks-game.git"
           git push --force gitcode main
 
       # ── 结果聚合：continue-on-error 会把失败吞成绿灯，这里强制把失败暴露为 job 失败 ──

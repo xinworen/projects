@@ -2,7 +2,7 @@
   <img src="assets/xinworen-logo.png" width="96" alt="XinWoRen">
 </p>
 
-<h1 align="center">xinworen-yaml-mode-switch</h1>
+<h1 align="center">Fireworks Game</h1>
 
 <p align="center">
   <b>免重启热切换 YAML 配置 · Hot-toggle YAML config without restart</b><br/>
@@ -10,23 +10,29 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/XinWoRen-Global/xinworen-yaml-mode-switch/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+  <a href="https://github.com/xinworen/fireworks-game/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/bash-3.2%2B-yellowgreen.svg" alt="Bash 3.2+">
   <img src="https://img.shields.io/badge/deps-0-orange.svg" alt="Zero dependency">
-  <a href="https://github.com/XinWoRen-Global/xinworen-yaml-mode-switch/actions"><img src="https://img.shields.io/github/actions/workflow/status/XinWoRen-Global/xinworen-yaml-mode-switch/ci.yml?branch=main" alt="CI"></a>
+  <a href="https://github.com/xinworen/fireworks-game/actions"><img src="https://img.shields.io/github/actions/workflow/status/xinworen/fireworks-game/ci.yml?branch=main" alt="CI"></a>
   <a href="https://xinworen.com"><img src="https://img.shields.io/badge/website-xinworen.com-7c3aed.svg" alt="Website: xinworen.com"></a>
 </p>
 
 <p align="center">
-  <b>由 XinWoRen 出品</b> · 面向企业级部署的通用「配置热开关」工程底座 ·
-  <a href="https://github.com/XinWoRen-Global">github.com/XinWoRen-Global</a> · 项目官网 <a href="https://xinworen.com">xinworen.com</a>
+  <b>由 XinWoRen（中国）与 Aixrea（Global）联合出品</b><br/>
+  <a href="https://xinworen.com">xinworen.com</a> · <a href="https://github.com/xinworen">github.com/xinworen</a>
 </p>
 
-> 本工具是一个通用、安全、幂等的配置热开关 CLI，纯 bash + sed 实现、零依赖，可挂载到任意运行时作为「配置热加载」的入口。不绑定任何平台、模型或密钥 — 从生产环境沉淀、脱敏后开源。
+> 本工具是一个通用、安全、幂等的配置热开关 CLI，纯 bash + sed 实现、零依赖，可挂载到任意运行时作为「配置热加载」的入口。不绑定任何平台、模型或密钥。
 >
 > A generic, dependency-free shell CLI to hot-toggle boolean/value keys in a YAML config. Extracted from production and open-sourced without any platform/model/secret coupling.
 
-**海内外镜像 / Mirrors** · [GitHub](https://github.com/XinWoRen-Global/xinworen-yaml-mode-switch) · [Gitee](https://gitee.com/xinworen_0/xinworen-yaml-mode-switch) · [Hugging Face](https://huggingface.co/datasets/XinWoRen/xinworen-yaml-mode-switch) · [Codeberg](https://codeberg.org/cuiwuyang/xinworen-yaml-mode-switch) · [GitCode](https://gitcode.com/qq_36567311/xinworen-yaml-mode-switch) · [SourceForge](https://sourceforge.net/p/xinworen-yaml-mode-switch) — 可从你所在区域的任意镜像拉取 / 访问。官网 / Website: [xinworen.com](https://xinworen.com)
+**海内外镜像 / Mirrors** ·
+[GitHub](https://github.com/xinworen/fireworks-game) ·
+[Gitee](https://gitee.com/xinworen_0/fireworks-game) ·
+[Hugging Face](https://huggingface.co/datasets/XinWoRen/fireworks-game) ·
+[Codeberg](https://codeberg.org/cuiwuyang/fireworks-game) ·
+[GitCode](https://gitcode.com/qq_36567311/fireworks-game) ·
+[SourceForge](https://sourceforge.net/p/fireworks-game) — 可从你所在区域的任意镜像拉取 / 访问。
 
 ---
 
@@ -43,7 +49,7 @@
 ## 安装 / Install
 
 ```bash
-curl -o yaml-mode-switch.sh https://raw.githubusercontent.com/XinWoRen-Global/xinworen-yaml-mode-switch/main/yaml-mode-switch.sh
+curl -o yaml-mode-switch.sh https://raw.githubusercontent.com/xinworen/fireworks-game/main/yaml-mode-switch.sh
 chmod +x yaml-mode-switch.sh
 ```
 
@@ -101,10 +107,10 @@ chmod +x yaml-mode-switch.sh
 
 ## 贡献 / Contributing
 
-欢迎提交 Issue / PR。参见 [CONTRIBUTING](CONTRIBUTING.md)。
+欢迎提交 Issue / PR。
 
-## License
+## License / 版权
 
 [MIT](./LICENSE)
 
-版权所有 / Copyright (c) 2026 **XinWoRen**
+Copyright (c) 2026 **XinWoRen** & **Aixrea**
